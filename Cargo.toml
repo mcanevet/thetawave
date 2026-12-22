@@ -19,10 +19,6 @@ unexpected_cfgs = { level = "allow" }
 playtest = [
     "dep:bevy_playtest",
     "bevy_playtest/takeover",
-    # Declared-tier discovery runs against this fixture: the whole
-    # point is exercising the LW reader/tap/reconcile lens on a real
-    # game's InputMaps.
-    "bevy_playtest/input-readers",
 ]
 # Arcade serial-port hardware support was removed (hardware
 # dongles; `bevy_serialport` has no Bevy-0.20-compatible release).
