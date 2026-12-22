@@ -1,15 +1,18 @@
 use std::f32::consts::PI;
 
 use bevy::ecs::query::With;
-use bevy::ecs::system::{Query, Res};
+use bevy::ecs::system::{Query, Res, ResMut};
 use bevy::transform::components::Transform;
 use bevy_rapier2d::dynamics::Velocity;
 use leafwing_input_manager::prelude::ActionState;
 
 use thetawave_interface::input::PlayerAction;
-use thetawave_interface::player::{PlayerComponent, PlayerMovementComponent};
+use thetawave_interface::player::{PlayerComponent, PlayerIDComponent, PlayerMovementComponent};
 
 use crate::game::GameParametersResource;
+use crate::playtest_witness::{
+    observe_consumed_movement, PlaytestMovementBaseline, PlaytestProgress,
+};
 
 /// Move player by modifying velocity with input
 pub(in crate::player) fn player_movement_system(
@@ -18,9 +21,18 @@ pub(in crate::player) fn player_movement_system(
         &PlayerMovementComponent,
         &mut Velocity,
         &ActionState<PlayerAction>,
+        &Transform,
+        &PlayerIDComponent,
     )>,
+    mut progress: ResMut<PlaytestProgress>,
+    mut baseline: ResMut<PlaytestMovementBaseline>,
+    #[cfg(feature = "playtest")] mut consumption: Option<
+        ResMut<bevy_playtest::report::InputConsumptionWitness>,
+    >,
 ) {
-    for (player_movement, mut vel, action_state) in player_info.iter_mut() {
+    for (player_movement, mut vel, action_state, player_transform, player_id) in
+        player_info.iter_mut()
+    {
         let up = action_state.pressed(&PlayerAction::MoveUp);
         let down = action_state.pressed(&PlayerAction::MoveDown);
         let left = action_state.pressed(&PlayerAction::MoveLeft);
@@ -32,6 +44,22 @@ pub(in crate::player) fn player_movement_system(
         // convert to axis multipliers
         let x_axis = -(left as i8) + right as i8;
         let y_axis = -(down as i8) + up as i8;
+        if x_axis != 0 || y_axis != 0 {
+            #[cfg(feature = "playtest")]
+            if let Some(witness) = consumption.as_deref_mut() {
+                for (pressed, key) in [
+                    (up, "KeyW"),
+                    (down, "KeyS"),
+                    (left, "KeyA"),
+                    (right, "KeyD"),
+                ] {
+                    if pressed {
+                        witness.consume(key);
+                    }
+                }
+            }
+            observe_consumed_movement(player_id, player_transform, &mut progress, &mut baseline);
+        }
 
         // handle movement in x direction
         if x_axis != 0 {

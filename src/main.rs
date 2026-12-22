@@ -45,6 +45,7 @@ mod health;
 mod loot;
 mod options;
 mod player;
+mod playtest_witness;
 mod run;
 mod scanner;
 mod spawnable;
@@ -259,7 +260,8 @@ impl PluginGroup for ThetawaveGamePlugins {
             )
             .add(ui::UiPlugin)
             .add(options::OptionsPlugin::default())
-            .add(audio::ThetawaveAudioPlugin);
+            .add(audio::ThetawaveAudioPlugin)
+            .add(playtest_witness::PlaytestWitnessPlugin);
         #[cfg(feature = "storage")]
         {
             res = res.add(thetawave_storage::plugin::DBPlugin);

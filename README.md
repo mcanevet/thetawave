@@ -42,6 +42,16 @@ under takeover and reacts to a real declared action; the demo-level
 discovery assertions prove the reader enumerates the game's actual
 `InputMap`s. Honest claims only.
 
+The fork also carries a small game-owned numeric witness,
+`PlaytestProgress.stage` (0 boot / 1 entered gameplay / 2 moved), wired
+into the real `OnEnter(AppStates::Game)` spawn path and the real
+`player_movement_system`. Scripted journey controls in `tests/playtest.rs`
+read it with `resource_check`: the clean journey passes after real menu
+input and held movement, passive and wrong-key controls fail first on
+`entered`, and a one-time broken-movement pilot verified failure first
+on `moved` with `entered` witnessed. This is the real game's entry and
+movement code, not a synthetic extension.
+
 ## Port notes (Bevy 0.14.2 → 0.20)
 
 Companion-crate bumps: `bevy_rapier2d` 0.37, `bevy_kira_audio` 0.27,
