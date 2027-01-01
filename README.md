@@ -48,9 +48,11 @@ into the real `OnEnter(AppStates::Game)` spawn path and the real
 `player_movement_system`. Scripted journey controls in `tests/playtest.rs`
 read it with `resource_check`: the clean journey passes after real menu
 input and held movement, passive and wrong-key controls fail first on
-`entered`, and a one-time broken-movement pilot verified failure first
-on `moved` with `entered` witnessed. This is the real game's entry and
-movement code, not a synthetic extension.
+`entered`, and the fixture-crate `journey_nomove` feature (broken-movement
+control, off in the stock fixture) disables only the movement
+displacement so the clean journey's own scenario fails first on `moved`
+with `entered` witnessed. This is the real game's entry and movement
+code, not a synthetic extension.
 
 ## Port notes (Bevy 0.14.2 → 0.20)
 
@@ -77,6 +79,8 @@ cargo test --manifest-path fixtures/Cargo.toml \
 ```
 
 `--test-threads=1` is required: `run_scenario` is exclusive per process.
+Broken-movement control variant: build the same battery with
+`--features playtest,journey_nomove` (only the displacement is disabled).
 
 Debugging a scenario directly (live logs, quick re-runs):
 

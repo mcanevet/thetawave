@@ -29,6 +29,14 @@ playtest = [
 # Local sqlite persistence (thetawave_storage) is KEPT as an
 # off-by-default `storage` feature — upstream parity; excluded from
 # the playtest battery.
+# Broken-movement control: disables ONLY the player displacement
+# (velocity application) in the real `player_movement_system`. The
+# input-consumption witness and the `observe_consumed_movement`
+# observation stay fully intact — stage 2 simply never arrives because
+# the selected player never moves. Journey control twin; mirrors the
+# synthetic game_menu fixture's `journey_nomove`. Off in the stock
+# fixture; excluded from the playtest battery.
+journey_nomove = []
 default = []
 storage = ["thetawave_storage"]
 

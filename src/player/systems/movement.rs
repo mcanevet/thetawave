@@ -61,32 +61,44 @@ pub(in crate::player) fn player_movement_system(
             observe_consumed_movement(player_id, player_transform, &mut progress, &mut baseline);
         }
 
-        // handle movement in x direction
-        if x_axis != 0 {
-            // accelerate to the player's maximum speed stat
-            vel.linear.x += player_movement.acceleration.x * (x_axis as f32);
-            if vel.linear.x.abs() > player_movement.speed.x {
-                vel.linear.x = (vel.linear.x / vel.linear.x.abs()) * player_movement.speed.x;
+        // handle movement in x and y directions — the ONLY displacement
+        // site of the journey witness. The `journey_nomove` broken-movement
+        // control skips exactly this velocity application; the consumption
+        // witness and `observe_consumed_movement` above stay intact, so
+        // stage 2 never arrives because the selected player never moves.
+        #[cfg(not(feature = "journey_nomove"))]
+        {
+            // handle movement in x direction
+            if x_axis != 0 {
+                // accelerate to the player's maximum speed stat
+                vel.linear.x += player_movement.acceleration.x * (x_axis as f32);
+                if vel.linear.x.abs() > player_movement.speed.x {
+                    vel.linear.x = (vel.linear.x / vel.linear.x.abs()) * player_movement.speed.x;
+                }
+            } else if vel.linear.x.abs() > game_parameters.stop_threshold {
+                // decelerate
+                vel.linear.x -= player_movement.deceleration.x * (vel.linear.x / vel.linear.x.abs());
+            } else {
+                vel.linear.x = 0.0;
             }
-        } else if vel.linear.x.abs() > game_parameters.stop_threshold {
-            // decelerate
-            vel.linear.x -= player_movement.deceleration.x * (vel.linear.x / vel.linear.x.abs());
-        } else {
-            vel.linear.x = 0.0;
-        }
 
-        // handle movement in y direction
-        if y_axis != 0 {
-            // accelerate to the player's maximum speed stat
-            vel.linear.y += player_movement.acceleration.y * (y_axis as f32);
-            if vel.linear.y.abs() > player_movement.speed.y {
-                vel.linear.y = (vel.linear.y / vel.linear.y.abs()) * player_movement.speed.y;
+            // handle movement in y direction
+            if y_axis != 0 {
+                // accelerate to the player's maximum speed stat
+                vel.linear.y += player_movement.acceleration.y * (y_axis as f32);
+                if vel.linear.y.abs() > player_movement.speed.y {
+                    vel.linear.y = (vel.linear.y / vel.linear.y.abs()) * player_movement.speed.y;
+                }
+            } else if vel.linear.y.abs() > game_parameters.stop_threshold {
+                // decelerate
+                vel.linear.y -= player_movement.deceleration.y * (vel.linear.y / vel.linear.y.abs());
+            } else {
+                vel.linear.y = 0.0;
             }
-        } else if vel.linear.y.abs() > game_parameters.stop_threshold {
-            // decelerate
-            vel.linear.y -= player_movement.deceleration.y * (vel.linear.y / vel.linear.y.abs());
-        } else {
-            vel.linear.y = 0.0;
+        }
+        #[cfg(feature = "journey_nomove")]
+        {
+            let _ = (&game_parameters, &mut vel, x_axis, y_axis);
         }
     }
 }
